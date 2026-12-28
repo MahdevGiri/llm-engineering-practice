@@ -10,7 +10,7 @@ pushover_url = "https://api.pushover.net/1/messages.json"
 class MessagingAgent(Agent):
     name = "Messaging Agent"
     color = Agent.WHITE
-    MODEL = "claude-sonnet-4-5"
+    MODEL = "anthropic/claude-haiku-5-5"
 
     def __init__(self):
         """
@@ -34,7 +34,9 @@ class MessagingAgent(Agent):
             "message": text,
             "sound": "cashregister",
         }
-        requests.post(pushover_url, data=payload)
+        response = requests.post(pushover_url, data=payload)
+        if not response.ok:
+            self.log(f"Pushover rejected the notification: {response.text}")
 
     def alert(self, opportunity: Opportunity):
         """

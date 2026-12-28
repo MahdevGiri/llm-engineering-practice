@@ -1,3 +1,9 @@
+"""
+Score the RAG system on the test questions.
+To score one question, run this from the week5 folder:
+uv run -m evaluation.eval <test_row_number>
+"""
+
 import sys
 import math
 from pydantic import BaseModel, Field
@@ -10,7 +16,7 @@ from implementation.answer import answer_question, fetch_context
 
 load_dotenv(override=True)
 
-MODEL = "gpt-4.1-nano"
+MODEL = "openai/gpt-6-luna"
 db_name = "vector_db"
 
 
@@ -153,7 +159,7 @@ Provide detailed feedback and scores from 1 (very poor) to 5 (ideal) for each di
     ]
 
     # Call LLM judge with structured outputs (async)
-    judge_response = completion(model=MODEL, messages=judge_messages, response_format=AnswerEval)
+    judge_response = completion(model=MODEL, extra_body={"reasoning_effort": "none"}, messages=judge_messages, response_format=AnswerEval)
 
     answer_eval = AnswerEval.model_validate_json(judge_response.choices[0].message.content)
 
@@ -183,7 +189,7 @@ def evaluate_all_answers():
 def run_cli_evaluation(test_number: int):
     """Run evaluation for a specific test (async helper for CLI)."""
     # Load tests
-    tests = load_tests("tests.jsonl")
+    tests = load_tests()
 
     if test_number < 0 or test_number >= len(tests):
         print(f"Error: test_row_number must be between 0 and {len(tests) - 1}")
@@ -232,7 +238,7 @@ def run_cli_evaluation(test_number: int):
 def main():
     """CLI to evaluate a specific test by row number."""
     if len(sys.argv) != 2:
-        print("Usage: uv run eval.py <test_row_number>")
+        print("Usage, from the week5 folder: uv run -m evaluation.eval <test_row_number>")
         sys.exit(1)
 
     try:
